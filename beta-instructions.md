@@ -28,6 +28,6 @@ Settings are incompatible between this autosplitter and the existing one:
 
 If you want to take advantage of the new auto reset behaviour, go into the settings and apply the relevant preset. Note that for full game and IL with s+q, your run will reset and start on the same update, so you won’t see the visual gap on the timer between resetting and the timer starting - this is fine, you’ll still see the segments reset (trust me that this is the best solution I could come up with).
 
-To use the custom variables, add a Text component to your layout, go to Layout Settings, check the box for Custom Variable and put in the ID - the useful ones are probably `Strawberries` and `Deaths` but the full list is in [this function](https://github.com/caeyo/celeste-autosplit/blob/ba64a80217706ff6c74f13d15fec874a6d457834/autosplitter/src/lib.rs#L11).
+To use the custom variables, add a Text component to your layout, go to Layout Settings, check the box for Custom Variable and put in the ID - the useful IDs right now are `Strawberries` and `Deaths`.
 
 Feedback on any bugs, especially negative differences with the existing autosplitter, is very much appreciated. I’m also more than happy to take feature requests now for new types of splits, custom variables, etc. - anything you can dream up, for example one I think I’ve already figured out is splitting on key collection. Contact me on Discord at `caeyo.`.
