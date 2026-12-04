@@ -44,10 +44,6 @@ impl HarnessTimer {
         self.0.lock().unwrap()
     }
 
-    pub fn clear_variables(&self) {
-        self.lock().variables.clear();
-    }
-
     pub fn variables(&self) -> BTreeMap<String, String> {
         self.lock().variables.clone()
     }
