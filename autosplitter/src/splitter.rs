@@ -37,6 +37,7 @@ pub struct Splitter {
     reset_armed: Option<Option<u64>>,
     split_armed: Option<Option<u64>>,
     logged_no_sid: bool,
+    last_values: Option<Values>,
 }
 
 #[derive(Clone, Copy, Default)]
@@ -100,6 +101,7 @@ impl Splitter {
             reset_armed: None,
             split_armed: None,
             logged_no_sid: false,
+            last_values: None,
         };
         splitter.load();
         splitter
@@ -115,14 +117,15 @@ impl Splitter {
         }
     }
 
-    pub fn update(&mut self, values: Option<&Values>) {
+    pub fn update(&mut self, values: Option<Values>) {
         let state = self.watch_timer();
         let split_index = timer::current_split_index();
         self.disarm(split_index);
         let Some(values) = values else {
             return;
         };
-        let tick = self.read(values);
+        let tick = self.read(&values);
+        self.set_info_variables(values);
         self.note_host_start(&tick);
         let (state, split_index) = if self.reset_fires(state, split_index, &tick) {
             self.reset();
@@ -277,6 +280,26 @@ impl Splitter {
             timer::split();
         }
     }
+
+    fn set_info_variables(&mut self, values: Values) {
+        let old = self.last_values.as_ref().map(info_variables);
+        for (i, (key, new)) in info_variables(&values).into_iter().enumerate() {
+            let Some(new) = new else {
+                continue;
+            };
+            if old
+                .as_ref()
+                .is_some_and(|old| old[i].1.as_ref() == Some(&new))
+            {
+                continue;
+            }
+            match new {
+                Variable::Int(value) => timer::set_variable_int(key, value),
+                Variable::Text(value) => timer::set_variable(key, value),
+            }
+        }
+        self.last_values = Some(values);
+    }
 }
 
 fn held(watcher: &Watcher<String>, value: Option<&String>) -> String {
@@ -411,4 +434,72 @@ fn in_credits(room: &str) -> bool {
         || room
             .get(..7)
             .is_some_and(|start| start.eq_ignore_ascii_case("credits"))
+}
+
+#[derive(PartialEq)]
+enum Variable<'a> {
+    Int(i64),
+    Text(&'a str),
+}
+
+fn int(value: impl Into<i64>) -> Variable<'static> {
+    Variable::Int(value.into())
+}
+
+fn info_variables(values: &Values) -> [(&'static str, Option<Variable<'_>>); 24] {
+    let everest = values.everest.as_ref();
+    [
+        ("Strawberries", Some(int(values.file_strawberries))),
+        (
+            "Chapter Strawberries",
+            Some(int(values.chapter_strawberries)),
+        ),
+        ("Cassettes", Some(int(values.file_cassettes))),
+        ("Hearts", Some(int(values.file_hearts))),
+        ("Chapter", Some(int(values.chapter))),
+        ("Mode", Some(int(values.mode))),
+        ("Level", values.level.as_deref().map(Variable::Text)),
+        ("Chapter Time", Some(int(values.chapter_time))),
+        ("File Time", Some(int(values.file_time))),
+        ("Timer Active", Some(int(values.timer_active))),
+        ("Chapter Started", Some(int(values.chapter_started))),
+        ("Chapter Complete", Some(int(values.chapter_complete))),
+        ("Chapter Cassette", Some(int(values.chapter_cassette))),
+        ("Chapter Heart", Some(int(values.chapter_heart))),
+        (
+            "Golden Strawberries",
+            everest.map(|everest| int(everest.file_golden_strawberries)),
+        ),
+        (
+            "Grabbed Golden",
+            everest.map(|everest| int(everest.grabbed_golden)),
+        ),
+        (
+            "Level Set",
+            everest
+                .and_then(|everest| everest.level_set.as_deref())
+                .map(Variable::Text),
+        ),
+        (
+            "Chapter SID",
+            everest
+                .and_then(|everest| everest.chapter_sid.as_deref())
+                .map(Variable::Text),
+        ),
+        ("Debug", everest.map(|everest| int(everest.is_debug))),
+        (
+            "Assist Mode",
+            everest.map(|everest| int(everest.assist_mode)),
+        ),
+        (
+            "Variants Mode",
+            everest.map(|everest| int(everest.variants_mode)),
+        ),
+        (
+            "File Active",
+            everest.map(|everest| int(everest.file_active)),
+        ),
+        ("Deaths", values.deaths.map(int)),
+        ("Starting New File", values.starting_new_file.map(int)),
+    ]
 }

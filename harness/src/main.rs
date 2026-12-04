@@ -209,7 +209,8 @@ fn check(
         "settings widgets: ok, the auto splitter registers its {} titles",
         WIDGETS.len()
     );
-    let problems = differences(&expected(&held), &read);
+    let mut shown = expected(&held);
+    let problems = differences(&shown, &read);
     if !problems.is_empty() {
         return failed("live check: FAILED", &problems, &module);
     }
@@ -241,7 +242,7 @@ fn check(
     frames.push(("a save whose Time is 0".to_owned(), time_zero));
     frames.push(("only Time's high half set".to_owned(), high_half));
     for (frame, changes) in &frames {
-        let problems = replay_frame(probe, &module, &mut held, changes)
+        let problems = replay_frame(probe, &module, &mut held, &mut shown, changes)
             .with_context(|| format!("the live check, with {frame}"))?;
         if !problems.is_empty() {
             return failed(
@@ -258,7 +259,7 @@ fn check(
 
     for ((trace, file), scenarios) in traces.iter().zip(&options.traces).zip(scenarios) {
         for (frame, changes) in trace.iter().enumerate() {
-            let problems = replay_frame(probe, &module, &mut held, changes)
+            let problems = replay_frame(probe, &module, &mut held, &mut shown, changes)
                 .with_context(|| format!("frame {frame} of {}", file.display()))?;
             if !problems.is_empty() {
                 let heading = format!("replay: FAILED at frame {frame} of {}", file.display());
@@ -362,6 +363,7 @@ fn replay_frame(
     probe: &mut Probe,
     module: &Module,
     held: &mut [Value],
+    shown: &mut BTreeMap<String, String>,
     changes: &Changes,
 ) -> Result<Vec<String>> {
     for (&i, value) in changes {
@@ -377,8 +379,9 @@ fn replay_frame(
     for (&i, value) in changes {
         held[i] = value.clone();
     }
+    shown.extend(expected(held));
     Ok(match module.update() {
-        Ok(read) => differences(&expected(held), &read),
+        Ok(read) => differences(shown, &read),
         Err(problem) => vec![problem],
     })
 }
@@ -427,7 +430,6 @@ impl Module {
     }
 
     fn update(&self) -> Result<BTreeMap<String, String>, String> {
-        self.timer.clear_variables();
         match self.auto_splitter.lock().update() {
             Ok(()) => Ok(self.timer.variables()),
             Err(e) => Err(format!(

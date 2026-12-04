@@ -89,7 +89,7 @@ For vanilla, the `Live check` CI run prints a dump of all the information you sh
 
 To add a value of an existing root:
 1. Find its offset in the dump.
-2. Add it to `Layout`, `CLR32` and `MONO64` in `vanilla.rs`; to `Values` and `Vanilla::read` in `memory.rs` (as an `Option` if it can be missing); and to `set_debug_info` in `lib.rs`.
+2. Add it to `Layout`, `CLR32` and `MONO64` in `vanilla.rs`, and to `Values` and `Vanilla::read` in `memory.rs` (as an `Option` if it can be missing).
 3. Add its information to `PATHS` in `harness/src/main.rs`.
 
 To add a new root:
