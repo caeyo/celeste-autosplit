@@ -76,7 +76,7 @@ async fn init(process: &Process) -> Option<memory::GameState> {
 
 fn register_settings() {
     asr::settings::gui::add_title("_ui_heading", "Configure this auto splitter at:", 0);
-    asr::settings::gui::add_title("_ui_url", "caeyo.github.io/celeste-autosplit", 1);
+    asr::settings::gui::add_title("_ui_url", "https://caeyo.github.io/celeste-autosplit", 1);
 }
 
 async fn main() {
