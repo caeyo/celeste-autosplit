@@ -440,7 +440,7 @@ impl Module {
 
 const WIDGETS: [&str; 2] = [
     "title 0, _ui_heading: Configure this auto splitter at:",
-    "title 1, _ui_url: caeyo.github.io/celeste-autosplit",
+    "title 1, _ui_url: https://caeyo.github.io/celeste-autosplit",
 ];
 
 fn widgets(module: &Module) -> Vec<String> {
