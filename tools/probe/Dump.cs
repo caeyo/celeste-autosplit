@@ -18,6 +18,7 @@ namespace Probe
             "Celeste.Session",
             "Celeste.AreaStats",
             "Celeste.AreaModeStats",
+            "Celeste.LevelLoader",
         };
 
         public static void Run(Assembly game)

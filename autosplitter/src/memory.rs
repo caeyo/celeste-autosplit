@@ -28,6 +28,7 @@ pub struct Values {
     pub file_hearts: i32,
     pub deaths: Option<i32>,
     pub starting_new_file: Option<bool>,
+    pub reloading: bool,
     pub everest: Option<EverestValues>,
 }
 
@@ -66,9 +67,11 @@ pub struct Vanilla {
 impl Vanilla {
     fn read(&self, process: &Process) -> Option<Values> {
         let layout = self.layout;
-        let info = process
+        let celeste = process
             .read_pointer(self.instance, layout.pointer_size)
-            .and_then(|celeste| process.read_pointer(celeste + self.info, layout.pointer_size))
+            .ok()?;
+        let info = process
+            .read_pointer(celeste + self.info, layout.pointer_size)
             .ok()
             .and_then(|info| self.object(process, info, layout.auto_splitter_info_size))?;
         let save = process
@@ -104,8 +107,23 @@ impl Vanilla {
                 None => Some(false),
                 Some(save) => value::<i64>(save, layout.save_time).map(|time| time == 0),
             }),
+            reloading: self.reloading(process, celeste).unwrap_or(false),
             everest: None,
         })
+    }
+
+    fn reloading(&self, process: &Process, celeste: Address) -> Option<bool> {
+        let layout = self.layout;
+        let scene = process
+            .read_pointer(
+                celeste + (self.info - layout.scene_before_info),
+                layout.pointer_size,
+            )
+            .ok()?;
+        let loader = self.object(process, scene, layout.level_loader_size)?;
+        let session = pointer(&loader, layout.level_loader_session, layout.pointer_size)?;
+        let session = self.object(process, session, layout.session_size)?;
+        Some(!flag(&session, layout.session_just_started)?)
     }
 
     fn object(&self, process: &Process, object: Address, size: u32) -> Option<Vec<u8>> {
@@ -190,6 +208,7 @@ impl Everest {
             file_hearts: info.file_hearts,
             deaths: None,
             starting_new_file: Some(file(everest::STARTING_NEW_FILE)),
+            reloading: false,
             everest: Some(EverestValues {
                 file_golden_strawberries: info.file_golden_strawberries,
                 grabbed_golden: chapter(everest::GRABBED_GOLDEN),
