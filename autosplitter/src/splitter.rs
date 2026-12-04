@@ -38,6 +38,7 @@ pub struct Splitter {
     split_armed: Option<Option<u64>>,
     logged_no_sid: bool,
     last_values: Option<Values>,
+    reloading: bool,
 }
 
 #[derive(Clone, Copy, Default)]
@@ -102,6 +103,7 @@ impl Splitter {
             split_armed: None,
             logged_no_sid: false,
             last_values: None,
+            reloading: false,
         };
         splitter.load();
         splitter
@@ -124,6 +126,9 @@ impl Splitter {
         let Some(values) = values else {
             return;
         };
+        if self.in_reload(&values) {
+            return;
+        }
         let tick = self.read(&values);
         self.set_info_variables(values);
         self.note_host_start(&tick);
@@ -171,6 +176,11 @@ impl Splitter {
                 *armed = None;
             }
         }
+    }
+
+    fn in_reload(&mut self, values: &Values) -> bool {
+        self.reloading = !values.chapter_started && (self.reloading || values.reloading);
+        self.reloading
     }
 
     fn read(&mut self, values: &Values) -> Tick {

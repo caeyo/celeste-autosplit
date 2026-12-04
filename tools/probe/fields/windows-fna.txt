@@ -1,4 +1,4 @@
-https://github.com/caeyo/celeste-autosplit/actions/runs/42128231690 windows-fna
+https://github.com/caeyo/celeste-autosplit/actions/runs/47261853058 windows-fna
 pointer size: 4
 string: length at 0x4, chars at 0x8
 Celeste.Celeste [Celeste] : Monocle.Engine [Celeste] : Microsoft.Xna.Framework.Game [FNA]
@@ -141,3 +141,21 @@ Celeste.AreaModeStats [Celeste]
   0x035  AreaModeStats.SingleRunCompleted : System.Boolean
   0x036  AreaModeStats.FullClear : System.Boolean
   0x037  AreaModeStats.HeartGem : System.Boolean
+Celeste.LevelLoader [Celeste] : Monocle.Scene [Celeste]
+  0x004  Scene.<Entities>k__BackingField : Monocle.EntityList
+  0x008  Scene.<TagLists>k__BackingField : Monocle.TagLists
+  0x00c  Scene.<RendererList>k__BackingField : Monocle.RendererList
+  0x010  Scene.<HelperEntity>k__BackingField : Monocle.Entity
+  0x014  Scene.<Tracker>k__BackingField : Monocle.Tracker
+  0x018  Scene.actualDepthLookup : System.Collections.Generic.Dictionary<System.Int32, System.Double>
+  0x01c  Scene.OnEndOfFrame : System.Action
+  0x020  Scene.TimeActive : System.Single
+  0x024  Scene.RawTimeActive : System.Single
+  0x028  Scene.Paused : System.Boolean
+  0x029  Scene.<Focused>k__BackingField : System.Boolean
+  0x02a  LevelLoader.<Loaded>k__BackingField : System.Boolean
+  0x02b  LevelLoader.started : System.Boolean
+  0x02c  LevelLoader.<Level>k__BackingField : Celeste.Level
+  0x030  LevelLoader.session : Celeste.Session
+  0x034  LevelLoader.startPosition : System.Nullable<Microsoft.Xna.Framework.Vector2>
+  0x040  LevelLoader.PlayerIntroTypeOverride : System.Nullable<Celeste.Player+IntroTypes>

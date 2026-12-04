@@ -25,6 +25,8 @@ pub struct Layout {
     pub save_data_instance: Anchor,
     pub auto_splitter_info_size: u32,
     pub save_data_size: u32,
+    pub level_loader_size: u32,
+    pub session_size: u32,
     pub chapter: u64,
     pub mode: u64,
     pub level: u64,
@@ -41,6 +43,9 @@ pub struct Layout {
     pub file_hearts: u64,
     pub total_deaths: u64,
     pub save_time: u64,
+    pub scene_before_info: u64,
+    pub level_loader_session: u64,
+    pub session_just_started: u64,
 }
 
 pub const CLR32: Layout = Layout {
@@ -73,6 +78,8 @@ pub const CLR32: Layout = Layout {
     },
     auto_splitter_info_size: 0x3c,
     save_data_size: 0x80,
+    level_loader_size: 0x4c,
+    session_size: 0x8c,
     chapter: 0x18,
     mode: 0x1c,
     level: 0x14,
@@ -89,6 +96,9 @@ pub const CLR32: Layout = Layout {
     file_hearts: 0x2c,
     total_deaths: 0x30,
     save_time: 0x4,
+    scene_before_info: 0x14,
+    level_loader_session: 0x30,
+    session_just_started: 0x6a,
 };
 
 pub const MONO64: Layout = Layout {
@@ -135,6 +145,8 @@ pub const MONO64: Layout = Layout {
     },
     auto_splitter_info_size: 0x50,
     save_data_size: 0xb0,
+    level_loader_size: 0x88,
+    session_size: 0xd0,
     chapter: 0x18,
     mode: 0x1c,
     level: 0x10,
@@ -151,4 +163,7 @@ pub const MONO64: Layout = Layout {
     file_hearts: 0x48,
     total_deaths: 0x80,
     save_time: 0x50,
+    scene_before_info: 0x20,
+    level_loader_session: 0x60,
+    session_just_started: 0xce,
 };
