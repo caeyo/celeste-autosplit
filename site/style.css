@@ -139,6 +139,10 @@ input:disabled {
   cursor: default;
 }
 
+input[list]::-webkit-calendar-picker-indicator {
+  opacity: 1 !important;
+}
+
 .kind {
   width: 190px;
 }
