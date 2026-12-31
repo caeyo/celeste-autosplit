@@ -49,7 +49,7 @@ dependencies = [
 
 [[package]]
 name = "celeste-autosplit"
-version = "0.1.0"
+version = "0.0.0"
 dependencies = [
  "asr",
  "bytemuck",
