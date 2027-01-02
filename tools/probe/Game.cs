@@ -51,6 +51,14 @@ namespace Probe
             throw new ProbeException("no instance field " + name + " in " + type.FullName + " or its base classes");
         }
 
+        public static void PrepareAnchors(Assembly game)
+        {
+            for (int i = 0; i < Anchors.GetLength(0); i++)
+            {
+                Prepare(StaticField(game, Anchors[i, 1]), Method(game, Anchors[i, 0]));
+            }
+        }
+
         public static IntPtr Prepare(FieldInfo slot, MethodBase anchor)
         {
             RuntimeHelpers.RunClassConstructor(slot.DeclaringType.TypeHandle);
