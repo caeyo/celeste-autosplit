@@ -34,7 +34,7 @@ struct FixedLayout {
     offset: fn(GameField, u64) -> u64,
 }
 
-const CLR32: FixedLayout = FixedLayout {
+const CLR32_LAYOUT: FixedLayout = FixedLayout {
     pointer_size: PointerSize::Bit32,
     type_size_path: &[0x4],
     size_before_object: 0x4,
@@ -95,7 +95,7 @@ const CLR32_PATTERNS: CodePatterns = CodePatterns {
     },
 };
 
-const MONO64: FixedLayout = FixedLayout {
+const MONO64_LAYOUT: FixedLayout = FixedLayout {
     pointer_size: PointerSize::Bit64,
     type_size_path: &[0x0, 0x1c],
     size_before_object: 0x0,
@@ -235,14 +235,14 @@ struct Runtime {
 const RUNTIMES: &[Runtime] = &[
     Runtime {
         oses: &["windows"],
-        layout: &CLR32,
+        layout: &CLR32_LAYOUT,
         patterns: &CLR32_PATTERNS,
         scan_instance: scan!(CLR32_PATTERNS.celeste_instance),
         scan_save_data: scan!(CLR32_PATTERNS.save_data_instance),
     },
     Runtime {
         oses: &["linux", "macos"],
-        layout: &MONO64,
+        layout: &MONO64_LAYOUT,
         patterns: &MONO64_PATTERNS,
         scan_instance: scan!(MONO64_PATTERNS.celeste_instance),
         scan_save_data: scan!(MONO64_PATTERNS.save_data_instance),
