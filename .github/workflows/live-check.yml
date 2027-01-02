@@ -103,7 +103,12 @@ jobs:
           ZIP: celeste-${{ matrix.flavour }}.zip
         run: |
           gh release download "$GAME_FILES_TAG" --repo "$GAME_FILES_REPO" --pattern "$ZIP" --dir "$RUNNER_TEMP"
-          unzip -q "$RUNNER_TEMP/$ZIP" -d "$RUNNER_TEMP/game"
+          if [ "$RUNNER_OS" = Windows ]; then
+            mkdir "$RUNNER_TEMP/game"
+            "$SYSTEMROOT/System32/tar.exe" -xf "$RUNNER_TEMP/$ZIP" -C "$RUNNER_TEMP/game"
+          else
+            unzip -q "$RUNNER_TEMP/$ZIP" -d "$RUNNER_TEMP/game"
+          fi
           rm "$RUNNER_TEMP/$ZIP"
 
       - name: Install XNA 4.0
