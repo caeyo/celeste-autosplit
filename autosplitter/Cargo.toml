@@ -3,7 +3,7 @@ name = "celeste-autosplit"
 edition = "2021"
 
 [dependencies]
-asr = { git = "https://github.com/LiveSplit/asr", rev = "a7ecee85abad7263bfa2150d3821f3d2ea69fe84", features = [
+asr = { git = "https://github.com/LiveSplit/asr", rev = "06f244ead9d700618b5bd22b0ddb334c0c791b57", features = [
     "alloc",
     "flags",
     "integer-vars",
