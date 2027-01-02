@@ -11,11 +11,6 @@ namespace Probe
     {
         public static void Run(Assembly game)
         {
-            for (int i = 0; i < Game.Anchors.GetLength(0); i++)
-            {
-                Game.Prepare(Game.StaticField(game, Game.Anchors[i, 1]), Game.Method(game, Game.Anchors[i, 0]));
-            }
-
             FieldInfo settings = Game.StaticField(game, "Celeste.Settings::Instance");
             if (settings.GetValue(null) == null)
             {

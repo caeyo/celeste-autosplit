@@ -1,4 +1,5 @@
 using System;
+using System.Reflection;
 
 namespace Probe
 {
@@ -12,35 +13,19 @@ namespace Probe
                 Console.Error.WriteLine("usage: Probe.exe host|dump");
                 return 2;
             }
-            try
+            return Command.Run(() =>
             {
+                Assembly game = Game.Load();
                 if (command == "host")
                 {
-                    Host.Run(Game.Load());
+                    Game.PrepareAnchors(game);
+                    Host.Run(game);
                 }
                 else
                 {
-                    Dump.Run(Game.Load());
+                    Dump.Run(game);
                 }
-                return 0;
-            }
-            catch (Exception e)
-            {
-                Console.WriteLine(e is ProbeException ? e.Message : e.ToString());
-                Console.WriteLine("probe: failed");
-                return 1;
-            }
-            finally
-            {
-                Console.Out.Flush();
-            }
-        }
-    }
-
-    internal sealed class ProbeException : Exception
-    {
-        public ProbeException(string message) : base(message)
-        {
+            });
         }
     }
 }
