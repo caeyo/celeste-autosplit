@@ -5,7 +5,7 @@ use asr::{
     Process,
 };
 
-use crate::vanilla::{address, pointer, Layout, ObjectField, ObjectType, Root, Vanilla};
+use crate::vanilla::{address, pointer, GameField, GameType, Layout, Root, Vanilla};
 
 const WINDOW: u64 = 256;
 
@@ -30,8 +30,8 @@ struct FixedLayout {
     pointer_size: PointerSize,
     type_size_path: &'static [u64],
     size_before_object: u32,
-    size: fn(ObjectType) -> u32,
-    offset: fn(ObjectField, u64) -> u64,
+    size: fn(GameType) -> u32,
+    offset: fn(GameField, u64) -> u64,
 }
 
 const CLR32: FixedLayout = FixedLayout {
@@ -39,35 +39,35 @@ const CLR32: FixedLayout = FixedLayout {
     type_size_path: &[0x4],
     size_before_object: 0x4,
     size: |expected| match expected {
-        ObjectType::String => 0xe,
-        ObjectType::AutoSplitterInfo => 0x3c,
-        ObjectType::SaveData => 0x80,
-        ObjectType::LevelLoader => 0x4c,
-        ObjectType::Session => 0x8c,
+        GameType::String => 0xe,
+        GameType::AutoSplitterInfo => 0x3c,
+        GameType::SaveData => 0x80,
+        GameType::LevelLoader => 0x4c,
+        GameType::Session => 0x8c,
     },
     offset: |field, info| match field {
-        ObjectField::StringLength => 0x4,
-        ObjectField::StringChars => 0x8,
-        ObjectField::Scene => info - 0x14,
-        ObjectField::AutoSplitterInfo => info,
-        ObjectField::Chapter => 0x18,
-        ObjectField::Mode => 0x1c,
-        ObjectField::Level => 0x14,
-        ObjectField::TimerActive => 0x30,
-        ObjectField::ChapterStarted => 0x31,
-        ObjectField::ChapterComplete => 0x32,
-        ObjectField::ChapterTime => 0x4,
-        ObjectField::ChapterStrawberries => 0x20,
-        ObjectField::ChapterCassette => 0x33,
-        ObjectField::ChapterHeart => 0x34,
-        ObjectField::FileTime => 0xc,
-        ObjectField::FileStrawberries => 0x24,
-        ObjectField::FileCassettes => 0x28,
-        ObjectField::FileHearts => 0x2c,
-        ObjectField::TotalDeaths => 0x30,
-        ObjectField::SaveTime => 0x4,
-        ObjectField::LevelLoaderSession => 0x30,
-        ObjectField::SessionJustStarted => 0x6a,
+        GameField::StringLength => 0x4,
+        GameField::StringChars => 0x8,
+        GameField::Scene => info - 0x14,
+        GameField::AutoSplitterInfo => info,
+        GameField::Chapter => 0x18,
+        GameField::Mode => 0x1c,
+        GameField::Level => 0x14,
+        GameField::TimerActive => 0x30,
+        GameField::ChapterStarted => 0x31,
+        GameField::ChapterComplete => 0x32,
+        GameField::ChapterTime => 0x4,
+        GameField::ChapterStrawberries => 0x20,
+        GameField::ChapterCassette => 0x33,
+        GameField::ChapterHeart => 0x34,
+        GameField::FileTime => 0xc,
+        GameField::FileStrawberries => 0x24,
+        GameField::FileCassettes => 0x28,
+        GameField::FileHearts => 0x2c,
+        GameField::TotalDeaths => 0x30,
+        GameField::SaveTime => 0x4,
+        GameField::LevelLoaderSession => 0x30,
+        GameField::SessionJustStarted => 0x6a,
     },
 };
 
@@ -100,35 +100,35 @@ const MONO64: FixedLayout = FixedLayout {
     type_size_path: &[0x0, 0x1c],
     size_before_object: 0x0,
     size: |expected| match expected {
-        ObjectType::String => 0x18,
-        ObjectType::AutoSplitterInfo => 0x50,
-        ObjectType::SaveData => 0xb0,
-        ObjectType::LevelLoader => 0x88,
-        ObjectType::Session => 0xd0,
+        GameType::String => 0x18,
+        GameType::AutoSplitterInfo => 0x50,
+        GameType::SaveData => 0xb0,
+        GameType::LevelLoader => 0x88,
+        GameType::Session => 0xd0,
     },
     offset: |field, info| match field {
-        ObjectField::StringLength => 0x10,
-        ObjectField::StringChars => 0x14,
-        ObjectField::Scene => info - 0x20,
-        ObjectField::AutoSplitterInfo => info,
-        ObjectField::Chapter => 0x18,
-        ObjectField::Mode => 0x1c,
-        ObjectField::Level => 0x10,
-        ObjectField::TimerActive => 0x20,
-        ObjectField::ChapterStarted => 0x21,
-        ObjectField::ChapterComplete => 0x22,
-        ObjectField::ChapterTime => 0x28,
-        ObjectField::ChapterStrawberries => 0x30,
-        ObjectField::ChapterCassette => 0x34,
-        ObjectField::ChapterHeart => 0x35,
-        ObjectField::FileTime => 0x38,
-        ObjectField::FileStrawberries => 0x40,
-        ObjectField::FileCassettes => 0x44,
-        ObjectField::FileHearts => 0x48,
-        ObjectField::TotalDeaths => 0x80,
-        ObjectField::SaveTime => 0x50,
-        ObjectField::LevelLoaderSession => 0x60,
-        ObjectField::SessionJustStarted => 0xce,
+        GameField::StringLength => 0x10,
+        GameField::StringChars => 0x14,
+        GameField::Scene => info - 0x20,
+        GameField::AutoSplitterInfo => info,
+        GameField::Chapter => 0x18,
+        GameField::Mode => 0x1c,
+        GameField::Level => 0x10,
+        GameField::TimerActive => 0x20,
+        GameField::ChapterStarted => 0x21,
+        GameField::ChapterComplete => 0x22,
+        GameField::ChapterTime => 0x28,
+        GameField::ChapterStrawberries => 0x30,
+        GameField::ChapterCassette => 0x34,
+        GameField::ChapterHeart => 0x35,
+        GameField::FileTime => 0x38,
+        GameField::FileStrawberries => 0x40,
+        GameField::FileCassettes => 0x44,
+        GameField::FileHearts => 0x48,
+        GameField::TotalDeaths => 0x80,
+        GameField::SaveTime => 0x50,
+        GameField::LevelLoaderSession => 0x60,
+        GameField::SessionJustStarted => 0xce,
     },
 };
 
@@ -170,19 +170,19 @@ const MONO64_PATTERNS: CodePatterns = CodePatterns {
     },
 };
 
-struct FoundLayout {
+pub struct FoundLayout {
     fixed: &'static FixedLayout,
     instance: Address,
     info: u64,
     save_data: Address,
 }
 
-impl Layout for FoundLayout {
-    fn pointer_size(&self) -> PointerSize {
+impl FoundLayout {
+    pub fn pointer_size(&self) -> PointerSize {
         self.fixed.pointer_size
     }
 
-    fn root(&self, process: &Process, root: Root) -> Option<Address> {
+    pub fn root(&self, process: &Process, root: Root) -> Option<Address> {
         let slot = match root {
             Root::CelesteInstance => self.instance,
             Root::SaveDataInstance => self.save_data,
@@ -190,7 +190,12 @@ impl Layout for FoundLayout {
         process.read_pointer(slot, self.fixed.pointer_size).ok()
     }
 
-    fn object(&self, process: &Process, object: Address, expected: ObjectType) -> Option<Vec<u8>> {
+    pub fn object(
+        &self,
+        process: &Process,
+        object: Address,
+        expected: GameType,
+    ) -> Option<Vec<u8>> {
         let fixed = self.fixed;
         let size = (fixed.size)(expected);
         let len = size - fixed.size_before_object;
@@ -202,7 +207,7 @@ impl Layout for FoundLayout {
         (type_size == size).then_some(bytes)
     }
 
-    fn offset(&self, field: ObjectField) -> u64 {
+    pub fn offset(&self, field: GameField) -> u64 {
         (self.fixed.offset)(field, self.info)
     }
 }
@@ -378,7 +383,7 @@ pub fn find(process: &Process) -> Option<Vanilla> {
     let (instance, info) = find_instance(process, runtime)?;
     let save_data = find_save_data(process, runtime)?;
     Some(Vanilla {
-        layout: Box::new(FoundLayout {
+        layout: Layout::V1_4(FoundLayout {
             fixed: runtime.layout,
             instance,
             info,
