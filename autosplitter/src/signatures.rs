@@ -5,7 +5,7 @@ use asr::{
     Process,
 };
 
-use crate::vanilla::{address, pointer, Field, Layout, Root, Type, Vanilla};
+use crate::vanilla::{address, pointer, Layout, ObjectField, ObjectType, Root, Vanilla};
 
 const WINDOW: u64 = 256;
 
@@ -20,7 +20,7 @@ struct Anchor {
     references: &'static [Pattern],
 }
 
-struct Anchors {
+struct CodePatterns {
     celeste_instance: Anchor,
     auto_splitter_info_store: Pattern,
     save_data_instance: Anchor,
@@ -30,8 +30,8 @@ struct FixedLayout {
     pointer_size: PointerSize,
     type_size_path: &'static [u64],
     size_before_object: u32,
-    size: fn(Type) -> u32,
-    offset: fn(Field, u64) -> u64,
+    size: fn(ObjectType) -> u32,
+    offset: fn(ObjectField, u64) -> u64,
 }
 
 const CLR32: FixedLayout = FixedLayout {
@@ -39,39 +39,39 @@ const CLR32: FixedLayout = FixedLayout {
     type_size_path: &[0x4],
     size_before_object: 0x4,
     size: |expected| match expected {
-        Type::String => 0xe,
-        Type::AutoSplitterInfo => 0x3c,
-        Type::SaveData => 0x80,
-        Type::LevelLoader => 0x4c,
-        Type::Session => 0x8c,
+        ObjectType::String => 0xe,
+        ObjectType::AutoSplitterInfo => 0x3c,
+        ObjectType::SaveData => 0x80,
+        ObjectType::LevelLoader => 0x4c,
+        ObjectType::Session => 0x8c,
     },
     offset: |field, info| match field {
-        Field::StringLength => 0x4,
-        Field::StringChars => 0x8,
-        Field::Scene => info - 0x14,
-        Field::AutoSplitterInfo => info,
-        Field::Chapter => 0x18,
-        Field::Mode => 0x1c,
-        Field::Level => 0x14,
-        Field::TimerActive => 0x30,
-        Field::ChapterStarted => 0x31,
-        Field::ChapterComplete => 0x32,
-        Field::ChapterTime => 0x4,
-        Field::ChapterStrawberries => 0x20,
-        Field::ChapterCassette => 0x33,
-        Field::ChapterHeart => 0x34,
-        Field::FileTime => 0xc,
-        Field::FileStrawberries => 0x24,
-        Field::FileCassettes => 0x28,
-        Field::FileHearts => 0x2c,
-        Field::TotalDeaths => 0x30,
-        Field::SaveTime => 0x4,
-        Field::LevelLoaderSession => 0x30,
-        Field::SessionJustStarted => 0x6a,
+        ObjectField::StringLength => 0x4,
+        ObjectField::StringChars => 0x8,
+        ObjectField::Scene => info - 0x14,
+        ObjectField::AutoSplitterInfo => info,
+        ObjectField::Chapter => 0x18,
+        ObjectField::Mode => 0x1c,
+        ObjectField::Level => 0x14,
+        ObjectField::TimerActive => 0x30,
+        ObjectField::ChapterStarted => 0x31,
+        ObjectField::ChapterComplete => 0x32,
+        ObjectField::ChapterTime => 0x4,
+        ObjectField::ChapterStrawberries => 0x20,
+        ObjectField::ChapterCassette => 0x33,
+        ObjectField::ChapterHeart => 0x34,
+        ObjectField::FileTime => 0xc,
+        ObjectField::FileStrawberries => 0x24,
+        ObjectField::FileCassettes => 0x28,
+        ObjectField::FileHearts => 0x2c,
+        ObjectField::TotalDeaths => 0x30,
+        ObjectField::SaveTime => 0x4,
+        ObjectField::LevelLoaderSession => 0x30,
+        ObjectField::SessionJustStarted => 0x6a,
     },
 };
 
-const CLR32_ANCHORS: Anchors = Anchors {
+const CLR32_PATTERNS: CodePatterns = CodePatterns {
     celeste_instance: Anchor {
         signature: "68 38 04 00 00 68 c0 03 00 00 68 1c 02 00 00 ff 35",
         references: &[Pattern {
@@ -100,39 +100,39 @@ const MONO64: FixedLayout = FixedLayout {
     type_size_path: &[0x0, 0x1c],
     size_before_object: 0x0,
     size: |expected| match expected {
-        Type::String => 0x18,
-        Type::AutoSplitterInfo => 0x50,
-        Type::SaveData => 0xb0,
-        Type::LevelLoader => 0x88,
-        Type::Session => 0xd0,
+        ObjectType::String => 0x18,
+        ObjectType::AutoSplitterInfo => 0x50,
+        ObjectType::SaveData => 0xb0,
+        ObjectType::LevelLoader => 0x88,
+        ObjectType::Session => 0xd0,
     },
     offset: |field, info| match field {
-        Field::StringLength => 0x10,
-        Field::StringChars => 0x14,
-        Field::Scene => info - 0x20,
-        Field::AutoSplitterInfo => info,
-        Field::Chapter => 0x18,
-        Field::Mode => 0x1c,
-        Field::Level => 0x10,
-        Field::TimerActive => 0x20,
-        Field::ChapterStarted => 0x21,
-        Field::ChapterComplete => 0x22,
-        Field::ChapterTime => 0x28,
-        Field::ChapterStrawberries => 0x30,
-        Field::ChapterCassette => 0x34,
-        Field::ChapterHeart => 0x35,
-        Field::FileTime => 0x38,
-        Field::FileStrawberries => 0x40,
-        Field::FileCassettes => 0x44,
-        Field::FileHearts => 0x48,
-        Field::TotalDeaths => 0x80,
-        Field::SaveTime => 0x50,
-        Field::LevelLoaderSession => 0x60,
-        Field::SessionJustStarted => 0xce,
+        ObjectField::StringLength => 0x10,
+        ObjectField::StringChars => 0x14,
+        ObjectField::Scene => info - 0x20,
+        ObjectField::AutoSplitterInfo => info,
+        ObjectField::Chapter => 0x18,
+        ObjectField::Mode => 0x1c,
+        ObjectField::Level => 0x10,
+        ObjectField::TimerActive => 0x20,
+        ObjectField::ChapterStarted => 0x21,
+        ObjectField::ChapterComplete => 0x22,
+        ObjectField::ChapterTime => 0x28,
+        ObjectField::ChapterStrawberries => 0x30,
+        ObjectField::ChapterCassette => 0x34,
+        ObjectField::ChapterHeart => 0x35,
+        ObjectField::FileTime => 0x38,
+        ObjectField::FileStrawberries => 0x40,
+        ObjectField::FileCassettes => 0x44,
+        ObjectField::FileHearts => 0x48,
+        ObjectField::TotalDeaths => 0x80,
+        ObjectField::SaveTime => 0x50,
+        ObjectField::LevelLoaderSession => 0x60,
+        ObjectField::SessionJustStarted => 0xce,
     },
 };
 
-const MONO64_ANCHORS: Anchors = Anchors {
+const MONO64_PATTERNS: CodePatterns = CodePatterns {
     celeste_instance: Anchor {
         signature: "be 80 07 00 00 ba 38 04 00 00 b9 c0 03 00 00 41 b8 1c 02 00 00",
         references: &[
@@ -190,7 +190,7 @@ impl Layout for FoundLayout {
         process.read_pointer(slot, self.fixed.pointer_size).ok()
     }
 
-    fn object(&self, process: &Process, object: Address, expected: Type) -> Option<Vec<u8>> {
+    fn object(&self, process: &Process, object: Address, expected: ObjectType) -> Option<Vec<u8>> {
         let fixed = self.fixed;
         let size = (fixed.size)(expected);
         let len = size - fixed.size_before_object;
@@ -202,7 +202,7 @@ impl Layout for FoundLayout {
         (type_size == size).then_some(bytes)
     }
 
-    fn offset(&self, field: Field) -> u64 {
+    fn offset(&self, field: ObjectField) -> u64 {
         (self.fixed.offset)(field, self.info)
     }
 }
@@ -222,7 +222,7 @@ macro_rules! scan {
 struct Runtime {
     oses: &'static [&'static str],
     layout: &'static FixedLayout,
-    anchors: &'static Anchors,
+    patterns: &'static CodePatterns,
     scan_instance: Scan,
     scan_save_data: Scan,
 }
@@ -231,16 +231,16 @@ const RUNTIMES: &[Runtime] = &[
     Runtime {
         oses: &["windows"],
         layout: &CLR32,
-        anchors: &CLR32_ANCHORS,
-        scan_instance: scan!(CLR32_ANCHORS.celeste_instance),
-        scan_save_data: scan!(CLR32_ANCHORS.save_data_instance),
+        patterns: &CLR32_PATTERNS,
+        scan_instance: scan!(CLR32_PATTERNS.celeste_instance),
+        scan_save_data: scan!(CLR32_PATTERNS.save_data_instance),
     },
     Runtime {
         oses: &["linux", "macos"],
         layout: &MONO64,
-        anchors: &MONO64_ANCHORS,
-        scan_instance: scan!(MONO64_ANCHORS.celeste_instance),
-        scan_save_data: scan!(MONO64_ANCHORS.save_data_instance),
+        patterns: &MONO64_PATTERNS,
+        scan_instance: scan!(MONO64_PATTERNS.celeste_instance),
+        scan_save_data: scan!(MONO64_PATTERNS.save_data_instance),
     },
 ];
 
@@ -260,10 +260,10 @@ fn signature_ends<const N: usize>(
 }
 
 fn find_instance(process: &Process, runtime: &Runtime) -> Option<(Address, u64)> {
-    let anchors = runtime.anchors;
-    let signature_len = pattern_len(anchors.celeste_instance.signature) as u64;
-    let references = anchors.celeste_instance.references;
-    let store = slice::from_ref(&anchors.auto_splitter_info_store);
+    let patterns = runtime.patterns;
+    let signature_len = pattern_len(patterns.celeste_instance.signature) as u64;
+    let references = patterns.celeste_instance.references;
+    let store = slice::from_ref(&patterns.auto_splitter_info_store);
     scan_executable(process, |region| {
         (runtime.scan_instance)(process, region)
             .into_iter()
@@ -280,7 +280,7 @@ fn find_instance(process: &Process, runtime: &Runtime) -> Option<(Address, u64)>
 }
 
 fn find_save_data(process: &Process, runtime: &Runtime) -> Option<Address> {
-    let references = runtime.anchors.save_data_instance.references;
+    let references = runtime.patterns.save_data_instance.references;
     scan_executable(process, |region| {
         (runtime.scan_save_data)(process, region)
             .into_iter()

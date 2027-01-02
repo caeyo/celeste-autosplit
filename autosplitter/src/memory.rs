@@ -90,10 +90,10 @@ fn init_everest(process: &Process) -> Result<GameState, Failure> {
     Err(failure)
 }
 
+fn init_vanilla(process: &Process) -> Option<GameState> {
+    signatures::find(process).map(GameState::Vanilla)
+}
+
 pub fn init(process: &Process) -> Result<GameState, Failure> {
-    init_everest(process).or_else(|failure| {
-        signatures::find(process)
-            .map(GameState::Vanilla)
-            .ok_or(failure)
-    })
+    init_everest(process).or_else(|failure| init_vanilla(process).ok_or(failure))
 }
