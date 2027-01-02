@@ -13,29 +13,29 @@ pub const UPDATING_VERSION: u8 = 0xff;
 #[repr(C)]
 pub struct CoreAutoSplitterInfo {
     pub magic: [u8; 20],
-    pub celeste_version_major: u8,
-    pub celeste_version_minor: u8,
-    pub celeste_version_build: u8,
+    celeste_version_major: u8,
+    celeste_version_minor: u8,
+    celeste_version_build: u8,
     pub info_version: u8,
-    pub everest_version_str_ptr: u64,
-    pub level_set_str_ptr: u64,
-    pub chapter_sid_str_ptr: u64,
-    pub chapter_id: i32,
-    pub chapter_mode: i32,
-    pub room_name_str_ptr: u64,
-    pub chapter_time: i64,
-    pub chapter_strawberries: i32,
-    pub chapter_flags: u32,
-    pub file_time: i64,
-    pub file_strawberries: i32,
-    pub file_golden_strawberries: i32,
-    pub file_cassettes: i32,
-    pub file_hearts: i32,
-    pub file_flags: u32,
-    pub padding: [u8; 4],
+    everest_version_str_ptr: u64,
+    level_set_str_ptr: u64,
+    chapter_sid_str_ptr: u64,
+    chapter_id: i32,
+    chapter_mode: i32,
+    room_name_str_ptr: u64,
+    chapter_time: i64,
+    chapter_strawberries: i32,
+    chapter_flags: u32,
+    file_time: i64,
+    file_strawberries: i32,
+    file_golden_strawberries: i32,
+    file_cassettes: i32,
+    file_hearts: i32,
+    file_flags: u32,
+    padding: [u8; 4],
 }
 
-pub const INFO_VERSION: u64 = offset_of!(CoreAutoSplitterInfo, info_version) as u64;
+const INFO_VERSION: u64 = offset_of!(CoreAutoSplitterInfo, info_version) as u64;
 
 const _: () = {
     assert!(size_of::<CoreAutoSplitterInfo>() == 0x70);
@@ -62,18 +62,18 @@ const _: () = {
     assert!(offset_of!(CoreAutoSplitterInfo, padding) == 0x6c);
 };
 
-pub const CHAPTER_STARTED: u32 = 1 << 0;
-pub const CHAPTER_COMPLETE: u32 = 1 << 1;
-pub const CHAPTER_CASSETTE: u32 = 1 << 2;
-pub const CHAPTER_HEART: u32 = 1 << 3;
-pub const GRABBED_GOLDEN: u32 = 1 << 4;
-pub const TIMER_ACTIVE: u32 = 1 << 31;
+const CHAPTER_STARTED: u32 = 1 << 0;
+const CHAPTER_COMPLETE: u32 = 1 << 1;
+const CHAPTER_CASSETTE: u32 = 1 << 2;
+const CHAPTER_HEART: u32 = 1 << 3;
+const GRABBED_GOLDEN: u32 = 1 << 4;
+const TIMER_ACTIVE: u32 = 1 << 31;
 
-pub const IS_DEBUG: u32 = 1 << 0;
-pub const ASSIST_MODE: u32 = 1 << 1;
-pub const VARIANTS_MODE: u32 = 1 << 2;
-pub const STARTING_NEW_FILE: u32 = 1 << 30;
-pub const FILE_ACTIVE: u32 = 1 << 31;
+const IS_DEBUG: u32 = 1 << 0;
+const ASSIST_MODE: u32 = 1 << 1;
+const VARIANTS_MODE: u32 = 1 << 2;
+const STARTING_NEW_FILE: u32 = 1 << 30;
+const FILE_ACTIVE: u32 = 1 << 31;
 
 pub struct Everest {
     pub info: Address,
