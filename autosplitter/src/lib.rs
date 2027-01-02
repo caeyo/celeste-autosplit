@@ -3,6 +3,7 @@ use asr::{future::next_tick, Process};
 mod everest;
 mod memory;
 mod settings;
+mod signatures;
 mod splitter;
 mod vanilla;
 

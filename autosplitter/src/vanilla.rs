@@ -1,169 +1,188 @@
-use asr::PointerSize;
+use asr::{Address, PointerSize, Process};
+use bytemuck::AnyBitPattern;
 
-pub const WINDOW: u64 = 256;
+use crate::{memory::Values, signatures::FoundLayout};
 
-pub struct Pattern {
-    pub before: &'static [Option<u8>],
-    pub width: usize,
-    pub after: &'static [Option<u8>],
+#[derive(Clone, Copy)]
+pub enum Root {
+    CelesteInstance,
+    SaveDataInstance,
 }
 
-pub struct Anchor {
-    pub signature: &'static str,
-    pub references: &'static [Pattern],
+#[derive(Clone, Copy)]
+pub enum GameType {
+    String,
+    AutoSplitterInfo,
+    SaveData,
+    LevelLoader,
+    Session,
 }
 
-pub struct Layout {
-    pub pointer_size: PointerSize,
-    pub type_size_path: &'static [u64],
-    pub size_before_object: u32,
-    pub string_size: u32,
-    pub string_length: u64,
-    pub string_chars: u64,
-    pub celeste_instance: Anchor,
-    pub auto_splitter_info_store: Pattern,
-    pub save_data_instance: Anchor,
-    pub auto_splitter_info_size: u32,
-    pub save_data_size: u32,
-    pub level_loader_size: u32,
-    pub session_size: u32,
-    pub chapter: u64,
-    pub mode: u64,
-    pub level: u64,
-    pub timer_active: u64,
-    pub chapter_started: u64,
-    pub chapter_complete: u64,
-    pub chapter_time: u64,
-    pub chapter_strawberries: u64,
-    pub chapter_cassette: u64,
-    pub chapter_heart: u64,
-    pub file_time: u64,
-    pub file_strawberries: u64,
-    pub file_cassettes: u64,
-    pub file_hearts: u64,
-    pub total_deaths: u64,
-    pub save_time: u64,
-    pub scene_before_info: u64,
-    pub level_loader_session: u64,
-    pub session_just_started: u64,
+#[derive(Clone, Copy)]
+pub enum GameField {
+    StringLength,
+    StringChars,
+    Scene,
+    AutoSplitterInfo,
+    Chapter,
+    Mode,
+    Level,
+    TimerActive,
+    ChapterStarted,
+    ChapterComplete,
+    ChapterTime,
+    ChapterStrawberries,
+    ChapterCassette,
+    ChapterHeart,
+    FileTime,
+    FileStrawberries,
+    FileCassettes,
+    FileHearts,
+    TotalDeaths,
+    SaveTime,
+    LevelLoaderSession,
+    SessionJustStarted,
 }
 
-pub const CLR32: Layout = Layout {
-    pointer_size: PointerSize::Bit32,
-    type_size_path: &[0x4],
-    size_before_object: 0x4,
-    string_size: 0xe,
-    string_length: 0x4,
-    string_chars: 0x8,
-    celeste_instance: Anchor {
-        signature: "68 38 04 00 00 68 c0 03 00 00 68 1c 02 00 00 ff 35",
-        references: &[Pattern {
-            before: &[Some(0x8d), Some(0x15)],
-            width: 4,
-            after: &[Some(0xe8)],
-        }],
-    },
-    auto_splitter_info_store: Pattern {
-        before: &[Some(0x8d), Some(0x96)],
-        width: 4,
-        after: &[Some(0xe8)],
-    },
-    save_data_instance: Anchor {
-        signature: "75 06 33 c9 33 d2 eb 09 8b 47 2c 8b 48 04 8b 50 08 89 4e 04 89 56 08",
-        references: &[Pattern {
-            before: &[Some(0x8b), Some(0x0d)],
-            width: 4,
-            after: &[Some(0x85), Some(0xc9)],
-        }],
-    },
-    auto_splitter_info_size: 0x3c,
-    save_data_size: 0x80,
-    level_loader_size: 0x4c,
-    session_size: 0x8c,
-    chapter: 0x18,
-    mode: 0x1c,
-    level: 0x14,
-    timer_active: 0x30,
-    chapter_started: 0x31,
-    chapter_complete: 0x32,
-    chapter_time: 0x4,
-    chapter_strawberries: 0x20,
-    chapter_cassette: 0x33,
-    chapter_heart: 0x34,
-    file_time: 0xc,
-    file_strawberries: 0x24,
-    file_cassettes: 0x28,
-    file_hearts: 0x2c,
-    total_deaths: 0x30,
-    save_time: 0x4,
-    scene_before_info: 0x14,
-    level_loader_session: 0x30,
-    session_just_started: 0x6a,
-};
+pub enum Layout {
+    V1_4(FoundLayout),
+}
 
-pub const MONO64: Layout = Layout {
-    pointer_size: PointerSize::Bit64,
-    type_size_path: &[0x0, 0x1c],
-    size_before_object: 0x0,
-    string_size: 0x18,
-    string_length: 0x10,
-    string_chars: 0x14,
-    celeste_instance: Anchor {
-        signature: "be 80 07 00 00 ba 38 04 00 00 b9 c0 03 00 00 41 b8 1c 02 00 00",
-        references: &[
-            Pattern {
-                before: &[Some(0xb8)],
-                width: 4,
-                after: &[Some(0x4c), Some(0x89), Some(0x38)],
-            },
-            Pattern {
-                before: &[Some(0x48), Some(0xb8)],
-                width: 8,
-                after: &[Some(0x4c), Some(0x89), Some(0x38)],
-            },
-        ],
-    },
-    auto_splitter_info_store: Pattern {
-        before: &[Some(0x49), Some(0x8d), Some(0x87)],
-        width: 4,
-        after: &[],
-    },
-    save_data_instance: Anchor {
-        signature: "75 04 33 ed eb 0b 49 8b 46 58 48 8b a8 98 00 00 00 49 89 6c 24 28",
-        references: &[
-            Pattern {
-                before: &[Some(0x48), Some(0x8b), Some(0x04), Some(0x25)],
-                width: 4,
-                after: &[],
-            },
-            Pattern {
-                before: &[Some(0x48), Some(0xb8)],
-                width: 8,
-                after: &[Some(0x48), Some(0x8b), Some(0x00)],
-            },
-        ],
-    },
-    auto_splitter_info_size: 0x50,
-    save_data_size: 0xb0,
-    level_loader_size: 0x88,
-    session_size: 0xd0,
-    chapter: 0x18,
-    mode: 0x1c,
-    level: 0x10,
-    timer_active: 0x20,
-    chapter_started: 0x21,
-    chapter_complete: 0x22,
-    chapter_time: 0x28,
-    chapter_strawberries: 0x30,
-    chapter_cassette: 0x34,
-    chapter_heart: 0x35,
-    file_time: 0x38,
-    file_strawberries: 0x40,
-    file_cassettes: 0x44,
-    file_hearts: 0x48,
-    total_deaths: 0x80,
-    save_time: 0x50,
-    scene_before_info: 0x20,
-    level_loader_session: 0x60,
-    session_just_started: 0xce,
-};
+impl Layout {
+    fn pointer_size(&self) -> PointerSize {
+        match self {
+            Self::V1_4(layout) => layout.pointer_size(),
+        }
+    }
+
+    fn root(&self, process: &Process, root: Root) -> Option<Address> {
+        match self {
+            Self::V1_4(layout) => layout.root(process, root),
+        }
+    }
+
+    fn object(&self, process: &Process, object: Address, expected: GameType) -> Option<Vec<u8>> {
+        match self {
+            Self::V1_4(layout) => layout.object(process, object, expected),
+        }
+    }
+
+    fn offset(&self, field: GameField) -> u64 {
+        match self {
+            Self::V1_4(layout) => layout.offset(field),
+        }
+    }
+}
+
+pub struct Vanilla {
+    pub layout: Layout,
+}
+
+impl Vanilla {
+    pub fn read(&self, process: &Process) -> Option<Values> {
+        let layout = &self.layout;
+        let celeste = layout.root(process, Root::CelesteInstance)?;
+        let info = self
+            .reference(process, celeste, GameField::AutoSplitterInfo)
+            .and_then(|info| layout.object(process, info, GameType::AutoSplitterInfo))?;
+        let save = layout
+            .root(process, Root::SaveDataInstance)
+            .and_then(|save| {
+                if save.is_null() {
+                    Some(None)
+                } else {
+                    layout.object(process, save, GameType::SaveData).map(Some)
+                }
+            });
+        Some(Values {
+            chapter: self.value(&info, GameField::Chapter)?,
+            mode: self.value(&info, GameField::Mode)?,
+            level: self.string(process, self.pointer(&info, GameField::Level)?),
+            timer_active: self.flag(&info, GameField::TimerActive)?,
+            chapter_started: self.flag(&info, GameField::ChapterStarted)?,
+            chapter_complete: self.flag(&info, GameField::ChapterComplete)?,
+            chapter_time: self.value(&info, GameField::ChapterTime)?,
+            chapter_strawberries: self.value(&info, GameField::ChapterStrawberries)?,
+            chapter_cassette: self.flag(&info, GameField::ChapterCassette)?,
+            chapter_heart: self.flag(&info, GameField::ChapterHeart)?,
+            file_time: self.value(&info, GameField::FileTime)?,
+            file_strawberries: self.value(&info, GameField::FileStrawberries)?,
+            file_cassettes: self.value(&info, GameField::FileCassettes)?,
+            file_hearts: self.value(&info, GameField::FileHearts)?,
+            deaths: save
+                .as_ref()
+                .and_then(Option::as_ref)
+                .and_then(|save| self.value(save, GameField::TotalDeaths)),
+            starting_new_file: save.as_ref().and_then(|save| match save {
+                None => Some(false),
+                Some(save) => self
+                    .value::<i64>(save, GameField::SaveTime)
+                    .map(|time| time == 0),
+            }),
+            reloading: self.reloading(process, celeste).unwrap_or(false),
+            everest: None,
+        })
+    }
+
+    fn reloading(&self, process: &Process, celeste: Address) -> Option<bool> {
+        let layout = &self.layout;
+        let scene = self.reference(process, celeste, GameField::Scene)?;
+        let loader = layout.object(process, scene, GameType::LevelLoader)?;
+        let session = self.pointer(&loader, GameField::LevelLoaderSession)?;
+        let session = layout.object(process, session, GameType::Session)?;
+        Some(!self.flag(&session, GameField::SessionJustStarted)?)
+    }
+
+    fn string(&self, process: &Process, string: Address) -> Option<String> {
+        let header = self.layout.object(process, string, GameType::String)?;
+        let len: i32 = self.value(&header, GameField::StringLength)?;
+        if !(0..=512).contains(&len) {
+            return None;
+        }
+        if len == 0 {
+            return Some(String::new());
+        }
+        let mut buf = vec![0u16; len as usize];
+        process
+            .read_into_slice(
+                string + self.layout.offset(GameField::StringChars),
+                &mut buf,
+            )
+            .ok()?;
+        String::from_utf16(&buf).ok()
+    }
+
+    fn reference(&self, process: &Process, object: Address, field: GameField) -> Option<Address> {
+        let layout = &self.layout;
+        process
+            .read_pointer(object + layout.offset(field), layout.pointer_size())
+            .ok()
+    }
+
+    fn value<T: AnyBitPattern>(&self, object: &[u8], field: GameField) -> Option<T> {
+        let start = self.layout.offset(field) as usize;
+        object
+            .get(start..start + size_of::<T>())
+            .map(bytemuck::pod_read_unaligned)
+    }
+
+    fn flag(&self, object: &[u8], field: GameField) -> Option<bool> {
+        Some(self.value::<u8>(object, field)? != 0)
+    }
+
+    fn pointer(&self, object: &[u8], field: GameField) -> Option<Address> {
+        let layout = &self.layout;
+        pointer(object, layout.offset(field), layout.pointer_size())
+    }
+}
+
+pub fn pointer(object: &[u8], offset: u64, size: PointerSize) -> Option<Address> {
+    let start = offset as usize;
+    object.get(start..start + size as usize).map(address)
+}
+
+pub fn address(bytes: &[u8]) -> Address {
+    let mut value = [0; 8];
+    value[..bytes.len()].copy_from_slice(bytes);
+    Address::new(u64::from_le_bytes(value))
+}
